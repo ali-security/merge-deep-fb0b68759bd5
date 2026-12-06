@@ -1,0 +1,27 @@
+name: seal-build
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '10'
+          cache: npm
+          cache-dependency-path: package.json
+      - name: Pack
+        run: |
+          npm i -g npm@6.1.0
+          mkdir -p dist
+          npm pack
+          mv merge-deep-*.tgz dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: dist/*.tgz
+          if-no-files-found: error
